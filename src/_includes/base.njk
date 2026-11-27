@@ -16,7 +16,7 @@
     <meta name="description" content="{{ descripcionPagina }}">
     <meta name="author" content="Fernando Bisceglia">
     <link rel="canonical" href="{{ sitio.url }}{{ page.url }}">
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="robots" content="{{ robots or 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' }}">
     <link rel="alternate" type="application/rss+xml" title="Artículos de Fernando Bisceglia" href="{{ sitio.url }}/feed.xml">
 
     <!-- Open Graph (Redes Sociales y WhatsApp) -->

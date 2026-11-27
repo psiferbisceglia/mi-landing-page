@@ -137,6 +137,14 @@ title: "Fernando Bisceglia | Psicólogo Clínico"
             mensaje.textContent = texto;
             mensaje.className = 'form-libro-mensaje ' + tipo;
         };
+        // El origen lleva la consulta (27/11/2026): el bot de Instagram manda /?r=<reel>#libro, así se sabe de qué
+        // reel vino cada mail. Sin los parámetros que agregan Instagram y Facebook al abrir el link.
+        var origen = function () {
+            var q = new URLSearchParams(location.search);
+            ['fbclid', 'igshid', 'igsh'].forEach(function (k) { q.delete(k); });
+            var s = q.toString();
+            return location.pathname + (s ? '?' + s : '');
+        };
         form.addEventListener('submit', function (e) {
             e.preventDefault();
             var email = form.email.value.trim();
@@ -152,7 +160,7 @@ title: "Fernando Bisceglia | Psicólogo Clínico"
             fetch('https://admin.psiferbisceglia.com/api/publico/interesados', {
                 method: 'POST',
                 headers: { 'content-type': 'text/plain' },
-                body: JSON.stringify({ email: email, web: form.web.value, origen: location.pathname })
+                body: JSON.stringify({ email: email, web: form.web.value, origen: origen() })
             }).then(function (r) {
                 return r.json().catch(function () { return {}; }).then(function (d) {
                     if (!r.ok) {

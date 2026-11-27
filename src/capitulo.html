@@ -1,0 +1,173 @@
+---
+layout: base.njk
+title: "El primer capítulo de Vivir con miedo, gratis | Fernando Bisceglia"
+description: "Dejame tu mail y te mando gratis el primer capítulo de Vivir con miedo, el libro de Fernando Bisceglia sobre el miedo, apenas esté listo."
+permalink: /capitulo/
+sitemap: false
+robots: "noindex, follow"
+---
+{#- Página del primer capítulo gratis (Fede, 27/11/2026). No tiene link desde la home: la abre el link que manda
+    por privado el bot de Instagram a quien comenta la palabra de un reel («Comentá FIACA y te mando gratis el
+    primer capítulo»). El bot agrega ?r=<reel> y eso queda guardado en el origen del mail. -#}
+
+<section class="seccion-libro seccion-capitulo">
+    <div class="libro-contenedor">
+        <div class="libro-tapa animar" aria-hidden="true">
+            <div class="tapa">
+                <span class="tapa-autor">Fernando Bisceglia</span>
+                <span class="tapa-titulo">Vivir<br>con miedo</span>
+                <span class="tapa-sub">Herramientas para que el miedo no te frene</span>
+            </div>
+        </div>
+        <div class="libro-texto animar">
+            <span class="libro-etiqueta">Primer capítulo gratis</span>
+            <h1>El primer capítulo de Vivir con miedo, gratis</h1>
+            <p class="capitulo-intro">
+                Estoy escribiendo un libro sobre el miedo: de dónde viene, las mil formas que tenemos de esquivarlo
+                y qué pasa cuando dejamos de huir de él.
+            </p>
+            <form id="form-capitulo" class="form-libro" novalidate>
+                <label for="capitulo-email">Dejame tu mail y te lo mando apenas esté listo.</label>
+                <div class="form-libro-fila">
+                    <input id="capitulo-email" name="email" type="email" inputmode="email" autocomplete="email"
+                        placeholder="tu@mail.com" maxlength="254" required>
+                    <button type="submit" class="btn">Quiero el capítulo</button>
+                </div>
+                <!-- Campo trampa contra robots: no se ve; si viene lleno, no se guarda. -->
+                <input class="campo-trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <p class="form-libro-nota">Solo lo uso para escribirte sobre el libro. No lo comparto con nadie.</p>
+                <p class="form-libro-mensaje" role="status" aria-live="polite"></p>
+            </form>
+        </div>
+    </div>
+</section>
+
+<style>
+    .seccion-capitulo {
+        min-height: 100vh;
+        padding-top: 150px;
+    }
+
+    .libro-texto h1 {
+        font-size: 2.6rem;
+        line-height: 1.15;
+        margin-bottom: 20px;
+    }
+
+    @media (max-width: 768px) {
+        /* En el celular (se abre desde el navegador de Instagram) el mail y el botón tienen que verse sin bajar:
+           el menú queda solo con el nombre, la tapa va chica y el texto del libro pasa abajo del formulario. */
+        body:has(.seccion-capitulo) nav .enlaces {
+            display: none;
+        }
+
+        .seccion-capitulo {
+            padding-top: 115px;
+            padding-bottom: 60px;
+        }
+
+        .seccion-capitulo .libro-contenedor {
+            gap: 28px;
+        }
+
+        .seccion-capitulo .tapa {
+            width: 125px;
+            height: 180px;
+            padding: 16px 13px;
+        }
+
+        .seccion-capitulo .tapa-autor {
+            font-size: 0.5rem;
+            letter-spacing: 2px;
+        }
+
+        .seccion-capitulo .tapa-titulo {
+            font-size: 1.35rem;
+        }
+
+        .seccion-capitulo .tapa-sub {
+            font-size: 0.55rem;
+            padding-top: 8px;
+        }
+
+        .seccion-capitulo .libro-etiqueta {
+            display: none;
+        }
+
+        .libro-texto h1 {
+            font-size: 1.85rem;
+            margin-bottom: 0;
+        }
+
+        .seccion-capitulo .libro-texto {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .seccion-capitulo .capitulo-intro {
+            order: 2;
+            margin: 26px 0 0;
+            font-size: 1rem;
+        }
+
+        .seccion-capitulo .form-libro {
+            margin-top: 22px;
+        }
+    }
+</style>
+
+<script>
+    // Guarda el mail en el panel de Fer (admin.psiferbisceglia.com, sección Interesados), igual que el formulario
+    // del libro de la home. El origen lleva la consulta (?r=fiaca) para saber de qué reel vino.
+    (function () {
+        var form = document.getElementById('form-capitulo');
+        if (!form) return;
+        var mensaje = form.querySelector('.form-libro-mensaje');
+        var boton = form.querySelector('button');
+        var textoBoton = boton.textContent;
+        var avisar = function (texto, tipo) {
+            mensaje.textContent = texto;
+            mensaje.className = 'form-libro-mensaje ' + tipo;
+        };
+        // Sin los parámetros que agregan Instagram y Facebook al abrir el link: no dicen de qué reel vino.
+        var origen = function () {
+            var q = new URLSearchParams(location.search);
+            ['fbclid', 'igshid', 'igsh'].forEach(function (k) { q.delete(k); });
+            var s = q.toString();
+            return location.pathname + (s ? '?' + s : '');
+        };
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var email = form.email.value.trim();
+            if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) {
+                avisar('Revisá el mail: parece que no está bien escrito.', 'error');
+                form.email.focus();
+                return;
+            }
+            boton.disabled = true;
+            boton.textContent = 'Enviando…';
+            avisar('', '');
+            // text/plain: así el navegador no hace la consulta previa de CORS y sale más rápido.
+            fetch('https://admin.psiferbisceglia.com/api/publico/interesados', {
+                method: 'POST',
+                headers: { 'content-type': 'text/plain' },
+                body: JSON.stringify({ email: email, web: form.web.value, origen: origen() })
+            }).then(function (r) {
+                return r.json().catch(function () { return {}; }).then(function (d) {
+                    if (!r.ok) {
+                        var err = new Error(d.error || 'No se pudo guardar.');
+                        err.delServidor = true;
+                        throw err;
+                    }
+                });
+            }).then(function () {
+                form.classList.add('enviado');
+                avisar('¡Listo! Te lo mando a ' + email + ' apenas esté.', 'ok');
+            }).catch(function (err) {
+                avisar(err.delServidor ? err.message : 'No se pudo enviar. Revisá tu conexión y probá de nuevo.', 'error');
+                boton.disabled = false;
+                boton.textContent = textoBoton;
+            });
+        });
+    })();
+</script>
