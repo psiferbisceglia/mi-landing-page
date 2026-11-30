@@ -1,14 +1,15 @@
 ---
 layout: base.njk
 title: "El primer capítulo de Vivir con miedo, gratis | Fernando Bisceglia"
-description: "Dejame tu mail y te mando gratis el primer capítulo de Vivir con miedo, el libro de Fernando Bisceglia sobre el miedo, apenas esté listo."
+description: "Dejame tu mail y te mando gratis el primer capítulo de Vivir con miedo, el libro de Fernando Bisceglia sobre el miedo."
 permalink: /capitulo/
 sitemap: false
 robots: "noindex, follow"
 ---
 {#- Página del primer capítulo gratis (Fede, 27/11/2026). No tiene link desde la home: la abre el link que manda
     por privado el bot de Instagram a quien comenta la palabra de un reel («Comentá FIACA y te mando gratis el
-    primer capítulo»). El bot agrega ?r=<reel> y eso queda guardado en el origen del mail. -#}
+    primer capítulo»). El bot agrega ?r=<reel> y eso queda guardado en el origen del mail. Desde el 30/11/2026 el panel
+    le manda el PDF del capítulo por mail desde el Gmail de Fer apenas lo deja (admin-web, worker/capitulo.ts). -#}
 
 <section class="seccion-libro seccion-capitulo">
     <div class="libro-contenedor">
@@ -27,7 +28,7 @@ robots: "noindex, follow"
                 y qué pasa cuando dejamos de huir de él.
             </p>
             <form id="form-capitulo" class="form-libro" novalidate>
-                <label for="capitulo-email">Dejame tu mail y te lo mando apenas esté listo.</label>
+                <label for="capitulo-email">Dejame tu mail y te lo mando gratis.</label>
                 <div class="form-libro-fila">
                     <input id="capitulo-email" name="email" type="email" inputmode="email" autocomplete="email"
                         placeholder="tu@mail.com" maxlength="254" required>
@@ -162,7 +163,7 @@ robots: "noindex, follow"
                 });
             }).then(function () {
                 form.classList.add('enviado');
-                avisar('¡Listo! Te lo mando a ' + email + ' apenas esté.', 'ok');
+                avisar('¡Listo! Te lo mando a ' + email + '. Si en un rato no lo ves, fijate en Promociones o en Spam.', 'ok');
             }).catch(function (err) {
                 avisar(err.delServidor ? err.message : 'No se pudo enviar. Revisá tu conexión y probá de nuevo.', 'error');
                 boton.disabled = false;

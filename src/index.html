@@ -110,7 +110,7 @@ title: "Fernando Bisceglia | Psicólogo Clínico"
                 a hacer algo distinto.
             </p>
             <form id="form-libro" class="form-libro" novalidate>
-                <label for="libro-email">Dejame tu mail: te mando novedades del libro y te aviso cuando salga.</label>
+                <label for="libro-email">Dejame tu mail: te mando gratis el primer capítulo y te aviso cuando salga.</label>
                 <div class="form-libro-fila">
                     <input id="libro-email" name="email" type="email" inputmode="email" autocomplete="email"
                         placeholder="tu@mail.com" maxlength="254" required>
@@ -171,7 +171,7 @@ title: "Fernando Bisceglia | Psicólogo Clínico"
                 });
             }).then(function () {
                 form.classList.add('enviado');
-                avisar('¡Listo! Te voy a escribir a ' + email + ' con novedades del libro.', 'ok');
+                avisar('¡Listo! Te mando el primer capítulo a ' + email + '. Si en un rato no lo ves, fijate en Promociones o en Spam.', 'ok');
             }).catch(function (err) {
                 avisar(err.delServidor ? err.message : 'No se pudo enviar. Revisá tu conexión y probá de nuevo.', 'error');
                 boton.disabled = false;
