@@ -75,7 +75,7 @@
   // ---- precio: «US$ 29», «$ 29.900». Sin decimales si es entero o la moneda no los usa.
   var SIN_DECIMALES = ['ARS', 'CLP', 'COP', 'PYG', 'JPY', 'KRW', 'VND', 'CRC'];
   function formatoPrecio(monto, moneda, locale, decimales) {
-    var d = SIN_DECIMALES.indexOf(moneda) >= 0 || monto % 1 === 0 ? 0 : (decimales > 0 ? decimales : 2);
+    var d = SIN_DECIMALES.indexOf(moneda) >= 0 || monto % 1 === 0 ? 0 : (Number.isInteger(decimales) && decimales >= 0 ? decimales : 2);
     try {
       return new Intl.NumberFormat(locale || 'es-AR', { style: 'currency', currency: moneda, minimumFractionDigits: d, maximumFractionDigits: d }).format(monto);
     } catch (e) {

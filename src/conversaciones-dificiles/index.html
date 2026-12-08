@@ -188,11 +188,6 @@ claseBody: "pagina-venta"
                         autocorrect="off" spellcheck="false" placeholder="tu@email.com" maxlength="190" required>
                     <p class="ayuda-campo">Ahí te llega el acceso al curso.</p>
 
-                    <label class="renuncia oculto" data-renuncia>
-                        <input type="checkbox" id="renuncia" name="renuncia">
-                        <span>Quiero acceder al curso ya, y acepto que así pierdo el derecho de desistimiento de 14 días. Igual tengo 7 días de garantía: si no me sirve, me devuelven el total.</span>
-                    </label>
-
                     <button class="boton ancho" type="submit" disabled>Comprar</button>
                     <p class="medio" data-medio>&nbsp;</p>
                     <div class="mensaje" role="alert" aria-live="assertive"></div>
@@ -347,10 +342,6 @@ claseBody: "pagina-venta"
     #email-compra:focus { outline: none; border-color: var(--salvia-o); box-shadow: 0 0 0 3px rgba(79,122,102,.18); }
     #email-compra.mal { border-color: var(--rojo); }
     .ayuda-campo { font-size: 14px; color: var(--gris); margin: 6px 0 16px; }
-    .renuncia { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; font-size: 14.5px; line-height: 1.5; background: #F1ECE2;
-        border: 1.5px solid var(--linea); border-radius: 12px; padding: 12px; margin-bottom: 16px; cursor: pointer; }
-    .renuncia input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--salvia-o); }
-    .renuncia.mal { border-color: var(--rojo); }
     .medio { font-size: 14px; color: var(--gris); text-align: center; margin: 10px 0 0; min-height: 21px; }
     .mensaje { font-size: 15px; line-height: 1.5; margin-top: 12px; }
     .mensaje:empty { display: none; }
@@ -385,10 +376,9 @@ claseBody: "pagina-venta"
         var input = document.getElementById('email-compra');
         var boton = form.querySelector('button[type=submit]');
         var mensaje = form.querySelector('.mensaje');
-        var renuncia = document.querySelector('[data-renuncia]');
-        var check = document.getElementById('renuncia');
         var precio = null;      // lo que devolvió /precio
         var pagando = false;
+        var cerrada = false;   // /precio dijo ventas_abiertas: false
         var CURSO = 'https://curso.psiferbisceglia.com/entrar';
 
         function decir(html, tipo) { mensaje.className = 'mensaje' + (tipo ? ' ' + tipo : ''); mensaje.innerHTML = html; }
@@ -414,8 +404,9 @@ claseBody: "pagina-venta"
             document.querySelector('[data-medio]').textContent = d.proveedor === 'mercadopago'
                 ? 'Pagás en pesos con Mercado Pago.'
                 : 'Pagás con tarjeta o con los medios de pago de tu país, a través de Stripe.';
-            renuncia.classList.toggle('oculto', !d.europa);
             boton.disabled = false;
+            // el panel avisa si la venta está cerrada (VENTAS distinto de "si"): /pagar daría CERRADO
+            if (d.ventas_abiertas === false) { cerrada = true; boton.disabled = true; decir('El curso todavía no está a la venta.', 'info'); }
         }
         function sinVenta(texto) {
             document.querySelectorAll('[data-precio]').forEach(function (el) { el.classList.remove('cargando'); el.textContent = ''; });
@@ -468,10 +459,9 @@ claseBody: "pagina-venta"
             lead();
         });
         input.addEventListener('focus', function () { V.evento('comprar', paisActual()); });
-        check.addEventListener('change', function () { renuncia.classList.remove('mal'); if (mensaje.classList.contains('error')) decir(''); });
 
         // ---- pagar
-        function listo() { pagando = false; boton.disabled = !precio; boton.innerHTML = 'Comprar'; }
+        function listo() { pagando = false; boton.disabled = !precio || cerrada; boton.innerHTML = 'Comprar'; }
         function fallo(status, texto) {
             V.avisar('/api/publico/pago-fallido', { producto: V.PRODUCTO, status: status, mensaje: String(texto || '').slice(0, 300),
                 email: V.limpiarEmail(input.value), cc: paisActual(), proveedor: precio ? precio.proveedor : '' });
@@ -481,7 +471,7 @@ claseBody: "pagina-venta"
         }
         form.addEventListener('submit', function (e) {
             e.preventDefault();
-            if (pagando || !precio) return;
+            if (pagando || !precio || cerrada) return;
             V.evento('comprar', paisActual());
             var email = V.limpiarEmail(input.value);
             input.value = email;
@@ -489,11 +479,6 @@ claseBody: "pagina-venta"
                 input.classList.add('mal');
                 decir('Revisá el email: parece que no está bien escrito.', 'error');
                 input.focus();
-                return;
-            }
-            if (precio.europa && !check.checked) {
-                renuncia.classList.add('mal');
-                decir('Para seguir, marcá la casilla de arriba.', 'error');
                 return;
             }
             lead();
@@ -504,7 +489,7 @@ claseBody: "pagina-venta"
             V.guardar('pf_email_compra', email);
             V.pedir('/api/publico/pagar', {
                 producto: V.PRODUCTO, email: email, cc: paisActual(), visitante: V.visitante,
-                renuncia: !!(precio.europa && check.checked), atribucion: V.atribucion()
+                renuncia: false, atribucion: V.atribucion()   // sin casilla de renuncia (Fede, 8/12): 7 días de devolución para todos
             }).then(function (r) {
                 var d = r.datos || {};
                 if (r.ok && d.url) { location.assign(d.url); return; }
@@ -521,11 +506,6 @@ claseBody: "pagina-venta"
                     decir('Revisá el email: parece que no está bien escrito.', 'error');
                     listo();
                     input.focus();
-                } else if (codigo === 'RENUNCIA') {
-                    renuncia.classList.remove('oculto');
-                    renuncia.classList.add('mal');
-                    decir('Para seguir, marcá la casilla de arriba.', 'error');
-                    listo();
                 } else {
                     fallo(r.status, codigo + ' ' + (d.message || d.error || ''));
                 }
