@@ -47,6 +47,10 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("src/**/*.webp");
   eleventyConfig.addPassthroughCopy("src/**/*.png");
   eleventyConfig.addPassthroughCopy("src/**/*.jpg");
+  // Venta del curso «Conversaciones difíciles» (8/12/2026): fuentes locales del estilo Cartografía, imágenes y el JS común.
+  eleventyConfig.addPassthroughCopy("src/fuentes");
+  eleventyConfig.addPassthroughCopy("src/conversaciones-dificiles/img");
+  eleventyConfig.addPassthroughCopy("src/conversaciones-dificiles/venta.js");
 
   // Shortcode for images
   eleventyConfig.addNunjucksAsyncShortcode("optimizedImage", imageShortcode);

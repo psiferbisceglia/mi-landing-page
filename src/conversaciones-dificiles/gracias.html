@@ -1,0 +1,126 @@
+---
+layout: producto.njk
+title: "Gracias por tu compra | Conversaciones difíciles"
+description: "Confirmación de la compra del curso Cómo tener conversaciones difíciles."
+permalink: /conversaciones-dificiles/gracias/
+robots: "noindex, nofollow"
+sitemap: false
+eleventyExcludeFromCollections: true
+claseBody: "pagina-gracias"
+---
+{#- Vuelta del pago (Stripe: ?session_id=…; Mercado Pago: ?ref=…&payment_id=…/collection_id=…). No da nada por hecho:
+    le pregunta al panel (/api/publico/confirmar), que le pregunta al proveedor y, si está pagado, da el acceso ahí mismo
+    (lo mismo que el webhook; las dos vías son idempotentes). Reintentos como Fede Cocina: hasta 8 veces, 1,5 s las tres
+    primeras y después 3 s (unos 18 s); si no se confirma, «demorado». ESTUDIO-FC-BCM.md, sección 2.5. -#}
+
+<section class="gracias oscuro">
+    <img class="g-ondas" src="/conversaciones-dificiles/img/ondas-cerca.svg" alt="" width="400" height="400">
+    <div class="envase g-envase">
+        <div class="estado" data-estado="cargando" aria-live="polite">
+            <div class="k">Conversaciones difíciles</div>
+            <h1>Confirmando tu pago…</h1>
+            <p class="sub"><span class="spinner-claro" aria-hidden="true"></span> Tarda unos segundos. No cierres esta página.</p>
+        </div>
+
+        <div class="estado oculto" data-estado="aprobado">
+            <div class="k">Compra confirmada</div>
+            <h1>¡Ya tenés el <em>curso</em>!</h1>
+            <p class="g-texto">Te mandamos un mail<span data-email-txt></span> con el botón para entrar. Si en unos minutos no lo ves, fijate en Promociones o en Spam.</p>
+            <p class="g-texto">Es tuyo para siempre: pago único, sin renovaciones.</p>
+            <a class="boton g-boton" href="https://curso.psiferbisceglia.com/entrar">Entrar al curso</a>
+            <p class="g-chico">Para entrar desde otro dispositivo, en <a href="https://curso.psiferbisceglia.com/entrar">curso.psiferbisceglia.com/entrar</a> ponés tu email y te llega un link.</p>
+            <p class="g-chico">Si no te sirve, tenés 7 días para pedir la devolución del total: <a href="/terminos-y-devoluciones/">cómo se pide</a>.</p>
+        </div>
+
+        <div class="estado oculto" data-estado="pendiente">
+            <div class="k">Pago pendiente</div>
+            <h1>Tu pago está en proceso</h1>
+            <p class="g-texto" data-pendiente-txt>Cuando se acredite, te llega un mail con el botón para entrar al curso.</p>
+            <p class="g-chico">Si tenés alguna duda, escribime a <a href="mailto:psiferbisceglia@gmail.com">psiferbisceglia@gmail.com</a>.</p>
+        </div>
+
+        <div class="estado oculto" data-estado="rechazado">
+            <div class="k">Pago no aprobado</div>
+            <h1>El pago no se aprobó</h1>
+            <p class="g-texto">No se cobró nada. Podés intentarlo de nuevo, con otra tarjeta o con otro medio de pago.</p>
+            <a class="boton g-boton" href="/conversaciones-dificiles/#comprar">Volver a intentar</a>
+        </div>
+
+        <div class="estado oculto" data-estado="demorado">
+            <div class="k">Falta la confirmación</div>
+            <h1>Todavía no nos llegó la confirmación</h1>
+            <p class="g-texto">A veces tarda unos minutos. Si te llegó el comprobante del pago, en un rato te llega un mail con el botón para entrar al curso.</p>
+            <button class="boton g-boton" type="button" data-reintentar>Volver a revisar</button>
+            <p class="g-chico">Si no te llega, escribime a <a href="mailto:psiferbisceglia@gmail.com">psiferbisceglia@gmail.com</a> con el email con el que pagaste.</p>
+        </div>
+
+        <div class="estado oculto" data-estado="sin-datos">
+            <div class="k">Conversaciones difíciles</div>
+            <h1>No encontramos los datos del pago</h1>
+            <p class="g-texto">Si pagaste, te llega un mail con el botón para entrar al curso. Si no te llega, escribime a <a href="mailto:psiferbisceglia@gmail.com">psiferbisceglia@gmail.com</a>.</p>
+            <a class="boton sec g-boton" href="/conversaciones-dificiles/">Ver el curso</a>
+        </div>
+    </div>
+</section>
+
+<style>
+    .gracias { min-height: calc(100vh - 58px - 120px); min-height: calc(100svh - 58px - 120px); position: relative; overflow: hidden; display: flex; align-items: center; padding: 56px 0 72px; }
+    .g-envase { position: relative; width: 100%; max-width: 640px; }
+    .g-ondas { position: absolute; width: 360px; right: -140px; top: -120px; opacity: .8; pointer-events: none; }
+    .gracias h1 { font-size: clamp(36px, 8.5vw, 54px); }
+    .g-texto { font-size: 18px; color: #DCD4C4; }
+    .g-texto b { color: #FFF8EC; word-break: break-all; }
+    .g-boton { width: 100%; margin: 10px 0 18px; }
+    .g-chico { font-size: 14.5px; color: var(--gris-osc); }
+    .spinner-claro { display: inline-block; width: 15px; height: 15px; border: 2px solid rgba(237,230,216,.25); border-top-color: var(--coral); border-radius: 50%; animation: gira .8s linear infinite; vertical-align: -2px; margin-right: 6px; }
+    @keyframes gira { to { transform: rotate(360deg); } }
+    @media (min-width: 600px) { .g-boton { width: auto; } .g-ondas { width: 520px; right: -160px; top: -160px; } }
+</style>
+
+<script src="/conversaciones-dificiles/venta.js"></script>
+<script>
+    (function () {
+        var V = window.PFVenta;
+        var q = new URLSearchParams(location.search);
+        var sessionId = q.get('session_id');
+        var ref = q.get('ref') || q.get('external_reference');
+        var pagoId = q.get('payment_id') || q.get('collection_id');
+        if (pagoId === 'null') pagoId = null;   // Mercado Pago manda «null» cuando no hubo pago
+        var MAX = 8;
+
+        function mostrar(estado) {
+            document.querySelectorAll('[data-estado]').forEach(function (el) { el.classList.toggle('oculto', el.getAttribute('data-estado') !== estado); });
+        }
+        function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+        if (!V || (!sessionId && !ref)) { mostrar('sin-datos'); return; }
+        var cuerpo = sessionId ? { session_id: sessionId } : (pagoId ? { ref: ref, payment_id: pagoId } : { ref: ref });
+
+        function terminar(d) {
+            if (d.estado === 'aprobado') {
+                if (d.email) document.querySelector('[data-email-txt]').innerHTML = ' a <b>' + esc(d.email) + '</b>';
+                try { localStorage.removeItem('pf_email_compra'); } catch (e) { /* nada */ }
+                mostrar('aprobado');
+            } else if (d.estado === 'pendiente') {
+                if (d.proveedor === 'mercadopago') document.querySelector('[data-pendiente-txt]').textContent =
+                    'Cuando Mercado Pago lo acredite, te llega un mail con el botón para entrar al curso.';
+                mostrar('pendiente');
+            } else if (d.estado === 'rechazado') {
+                mostrar('rechazado');
+            }
+        }
+        function preguntar(n) {
+            V.pedir('/api/publico/confirmar', cuerpo).then(function (r) {
+                var d = r.datos || {};
+                if (r.ok && (d.estado === 'aprobado' || d.estado === 'pendiente' || d.estado === 'rechazado')) { terminar(d); return; }
+                seguir(n);   // 'esperando', 404 'desconocido' o un error: se vuelve a preguntar
+            }).catch(function () { seguir(n); });
+        }
+        function seguir(n) {
+            if (n + 1 >= MAX) { mostrar('demorado'); return; }
+            setTimeout(function () { preguntar(n + 1); }, n < 3 ? 1500 : 3000);
+        }
+        document.querySelector('[data-reintentar]').addEventListener('click', function () { mostrar('cargando'); preguntar(0); });
+        preguntar(0);
+    })();
+</script>
