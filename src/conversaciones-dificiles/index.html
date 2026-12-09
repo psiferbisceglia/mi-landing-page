@@ -216,10 +216,6 @@ claseBody: "pagina-venta"
             <p>Tenés 7 días de garantía. Escribime a <a href="mailto:psiferbisceglia@gmail.com">psiferbisceglia@gmail.com</a> desde el email con el que compraste y te devuelvo el total, por el mismo medio de pago. Está todo en <a href="/terminos-y-devoluciones/">términos y devoluciones</a>.</p>
         </details>
         <details>
-            <summary>¿Cómo pago y en qué moneda?</summary>
-            <p>Ves el precio en la moneda de tu país. Desde Argentina pagás en pesos con Mercado Pago. Desde otros países, con tarjeta o con los medios de pago de tu país, a través de Stripe. Los datos de tu tarjeta los maneja Stripe o Mercado Pago: a mí no me llegan.</p>
-        </details>
-        <details>
             <summary>¿Desde dónde lo uso?</summary>
             <p>Desde el navegador del celular o de la compu, sin instalar nada. Lo que escribís en las hojas de trabajo se guarda en el dispositivo donde lo escribiste.</p>
         </details>
@@ -365,8 +361,77 @@ claseBody: "pagina-venta"
     .volver-comprar { margin-top: 30px; }
     .volver-comprar .boton { width: 100%; }
     @media (min-width: 600px) { .volver-comprar .boton { width: auto; } }
+
+    /* Visor: tocar una captura la abre en grande (Fede, 9/12) */
+    .galeria img { cursor: zoom-in; }
+    .visor { padding: 0; margin: 0; border: 0; background: transparent; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; overflow: hidden; }
+    .visor::backdrop { background: rgba(18,20,18,.93); }
+    .visor[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+    .visor .tel { width: min(88vw, calc((100dvh - 130px) * 540 / 997 + 18px)); }
+    .visor figcaption { color: #EAE5D9; font-size: 15px; line-height: 1.45; text-align: center; max-width: 40ch; padding: 0 16px; min-height: 2.9em; }
+    .visor button { position: absolute; border: 0; width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
+    .visor button:hover, .visor button:focus-visible { background: rgba(255,255,255,.24); }
+    .visor .v-cerrar { top: 14px; right: 14px; }
+    .visor .v-ant, .visor .v-sig { top: 50%; transform: translateY(-50%); }
+    .visor .v-ant { left: 18px; }
+    .visor .v-sig { right: 18px; }
+    @media (max-width: 700px) {
+        .visor .v-ant, .visor .v-sig { top: auto; bottom: 14px; transform: none; }
+        .visor figcaption { max-width: calc(100vw - 140px); font-size: 14px; }
+        .visor[open] { padding-top: 44px; }
+        .visor .tel { width: min(88vw, calc((100dvh - 200px) * 540 / 997 + 18px)); }
+    }
+    body:has(.visor[open]) { overflow: hidden; }
 </style>
 
+<script>
+    // Visor de las capturas: tocar una la abre en grande; flechas, deslizar o teclado para pasar; tocar afuera, × o Esc para cerrar.
+    (function () {
+        var figs = [].slice.call(document.querySelectorAll('.galeria figure'));
+        if (!figs.length || !window.HTMLDialogElement) return;
+        var d = document.createElement('dialog');
+        d.className = 'visor';
+        d.setAttribute('aria-label', 'Captura del curso en grande');
+        d.innerHTML = '<button type="button" class="v-cerrar" aria-label="Cerrar">&times;</button>'
+            + '<button type="button" class="v-ant" aria-label="Captura anterior">&lsaquo;</button>'
+            + '<div class="tel"><img alt=""></div><figcaption></figcaption>'
+            + '<button type="button" class="v-sig" aria-label="Captura siguiente">&rsaquo;</button>';
+        document.body.appendChild(d);
+        var img = d.querySelector('img'), cap = d.querySelector('figcaption'), k = 0;
+        function ver(i) {
+            k = (i + figs.length) % figs.length;
+            var o = figs[k].querySelector('img');
+            img.src = o.currentSrc || o.src;
+            img.alt = o.alt;
+            cap.textContent = figs[k].querySelector('figcaption').textContent;
+        }
+        function abrir(i) { ver(i); d.showModal(); }
+        figs.forEach(function (f, i) {
+            var o = f.querySelector('img');
+            o.tabIndex = 0;
+            o.setAttribute('role', 'button');
+            o.setAttribute('aria-label', 'Ver en grande: ' + o.alt);
+            o.addEventListener('click', function () { abrir(i); });
+            o.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(i); } });
+        });
+        d.querySelector('.v-cerrar').addEventListener('click', function () { d.close(); });
+        d.querySelector('.v-ant').addEventListener('click', function () { ver(k - 1); });
+        d.querySelector('.v-sig').addEventListener('click', function () { ver(k + 1); });
+        d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+        d.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowLeft') ver(k - 1);
+            if (e.key === 'ArrowRight') ver(k + 1);
+        });
+        var x0 = null;
+        d.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+        d.addEventListener('touchend', function (e) {
+            if (x0 === null) return;
+            var dx = e.changedTouches[0].clientX - x0;
+            x0 = null;
+            if (Math.abs(dx) > 50) ver(k + (dx < 0 ? 1 : -1));
+        });
+    })();
+</script>
 <script src="/conversaciones-dificiles/venta.js"></script>
 <script>
     (function () {
