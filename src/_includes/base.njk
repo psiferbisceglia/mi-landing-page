@@ -113,6 +113,37 @@
             color: var(--color-principal);
         }
 
+        .logo {
+            white-space: nowrap;
+        }
+
+        /* Con «Curso» son 9 enlaces: en pantallas medianas se achica el espacio para que entren en una línea */
+        @media (min-width: 769px) {
+            nav {
+                padding: 18px 32px;
+            }
+
+            nav .enlaces a {
+                margin-left: 20px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1180px) {
+            nav {
+                padding: 16px 24px;
+            }
+
+            .logo {
+                font-size: 1.15rem;
+            }
+
+            nav .enlaces a {
+                margin-left: 12px;
+                font-size: 0.82rem;
+            }
+        }
+
         /* Secciones generales */
         section {
             padding: 100px 10%;
@@ -406,6 +437,60 @@
         }
 
         /* --- LIBRO: Vivir con miedo (formulario para dejar el mail) --- */
+        .seccion-curso {
+            min-height: auto;
+            padding: 110px 10%;
+            background: #202321;
+            color: #F3EEE3;
+        }
+
+        .curso-captura {
+            flex: 0 0 auto;
+        }
+
+        .curso-captura img {
+            display: block;
+            width: 240px;
+            height: auto;
+            border-radius: 30px;
+            border: 8px solid #33362f;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+        }
+
+        .seccion-curso .libro-etiqueta {
+            background: rgba(224, 147, 122, 0.16);
+            color: #E0937A;
+        }
+
+        .seccion-curso .libro-texto h2 {
+            color: #F3EEE3;
+        }
+
+        .seccion-curso .libro-texto > p {
+            color: rgba(243, 238, 227, 0.88);
+        }
+
+        .seccion-curso .curso-pago {
+            font-weight: 600;
+            color: #F3EEE3;
+        }
+
+        .boton-curso {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 14px 32px;
+            border-radius: 999px;
+            background: #E0937A;
+            color: #202321;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .boton-curso:hover {
+            background: #EBA891;
+        }
+
         .seccion-libro {
             min-height: auto;
             padding: 110px 10%;
@@ -771,8 +856,14 @@
                 padding: 20px;
             }
 
-            .seccion-libro {
+            .seccion-libro,
+            .seccion-curso {
                 padding: 80px 7%;
+            }
+
+            .curso-captura img {
+                width: 200px;
+                margin: 0 auto;
             }
 
             .libro-contenedor {
@@ -815,6 +906,7 @@
             <a href="/#inicio">Inicio</a>
             <a href="/#sobre-mi">Sobre mí</a>
             <a href="/#servicios">Servicios</a>
+            <a href="/conversaciones-dificiles/">Curso</a>
             <a href="/#libro">Libro</a>
             <a href="/blog/">Artículos</a>
             <a href="/ilusiones/">Ilusiones</a>
