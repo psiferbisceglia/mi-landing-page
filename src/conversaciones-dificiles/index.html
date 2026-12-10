@@ -223,6 +223,22 @@ claseBody: "pagina-venta"
             <summary>¿Reemplaza una terapia?</summary>
             <p>No. En palabras de la guía: «Este material es educativo, dirigido a personas adultas. No reemplaza una psicoterapia, una evaluación de riesgo ni asesoramiento profesional ante violencia o conflictos legales.»</p>
         </details>
+        <div class="escribime" id="escribime">
+            <h3>¿Te quedó alguna duda?</h3>
+            <p>Escribime y te respondo por mail.</p>
+            <form id="form-consulta" novalidate>
+                <label for="consulta-nombre">Tu nombre <span>(opcional)</span></label>
+                <input id="consulta-nombre" name="nombre" type="text" autocomplete="name" maxlength="100">
+                <label for="consulta-email">Tu email</label>
+                <input id="consulta-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off"
+                    autocorrect="off" spellcheck="false" placeholder="tu@email.com" maxlength="190" required>
+                <label for="consulta-mensaje">Tu consulta</label>
+                <textarea id="consulta-mensaje" name="mensaje" rows="5" maxlength="5000" required></textarea>
+                <input class="trampa" name="web" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <button class="boton" type="submit">Enviar</button>
+                <div class="mensaje" role="status" aria-live="polite"></div>
+            </form>
+        </div>
         <p class="volver-comprar"><a class="boton" href="#comprar">Ir a la compra</a></p>
     </div>
 </section>
@@ -358,6 +374,19 @@ claseBody: "pagina-venta"
     .preguntas summary::after { content: '+'; position: absolute; right: 4px; top: 10px; font: 400 26px 'Lato', sans-serif; color: var(--coral); }
     .preguntas details[open] summary::after { content: '–'; }
     .preguntas details p { color: #CFC8B9; font-size: 16px; }
+    /* formulario «Escribime» (Fede, 10/12) */
+    .escribime { margin-top: 40px; padding: 26px 22px; border-radius: 18px; background: #2A2D28; }
+    .escribime h3 { margin: 0; font: 400 26px/1.2 'EB Garamond', serif; color: #F1EADC; }
+    .escribime > p { margin: 6px 0 18px; color: #CFC8B9; font-size: 16px; }
+    #form-consulta label { display: block; font-weight: 700; font-size: 15px; margin: 14px 0 6px; color: #E6DFD0; }
+    #form-consulta label span { font-weight: 400; color: #A9A293; }
+    #form-consulta input, #form-consulta textarea { width: 100%; font: 400 17px 'Lato', sans-serif; padding: 13px 15px; border: 1.5px solid #4A4D46; border-radius: 12px; background: #FFFDF8; color: var(--tinta); }
+    #form-consulta textarea { resize: vertical; min-height: 120px; line-height: 1.45; }
+    #form-consulta input:focus, #form-consulta textarea:focus { outline: none; border-color: var(--salvia-o); box-shadow: 0 0 0 3px rgba(79,122,102,.3); }
+    #form-consulta .mal { border-color: var(--rojo); }
+    #form-consulta .boton { margin-top: 18px; width: 100%; }
+    #form-consulta .trampa { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+    @media (min-width: 600px) { .escribime { padding: 32px 34px; } #form-consulta .boton { width: auto; } }
     .volver-comprar { margin-top: 30px; }
     .volver-comprar .boton { width: 100%; }
     @media (min-width: 600px) { .volver-comprar .boton { width: auto; } }
@@ -429,6 +458,38 @@ claseBody: "pagina-venta"
             var dx = e.changedTouches[0].clientX - x0;
             x0 = null;
             if (Math.abs(dx) > 50) ver(k + (dx < 0 ? 1 : -1));
+        });
+    })();
+</script>
+<script>
+    // Formulario «Escribime»: la consulta queda en el panel de Fer (admin.psiferbisceglia.com, «Mails») y le llega por mail.
+    (function () {
+        var f = document.getElementById('form-consulta');
+        if (!f) return;
+        var API = new URLSearchParams(location.search).get('api') || (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'http://localhost:8787' : 'https://admin.psiferbisceglia.com');
+        var boton = f.querySelector('button'), msj = f.querySelector('.mensaje');
+        var EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[a-z]{2,}$/i;
+        function decir(t, tipo) { msj.className = 'mensaje' + (tipo ? ' ' + tipo : ''); msj.textContent = t; }
+        f.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var email = f.email.value.trim(), mensaje = f.mensaje.value.trim();
+            f.email.classList.toggle('mal', !EMAIL.test(email));
+            f.mensaje.classList.toggle('mal', mensaje.length < 3);
+            if (!EMAIL.test(email)) { decir('Revisá el mail: parece que no está bien escrito.', 'error'); f.email.focus(); return; }
+            if (mensaje.length < 3) { decir('Escribí tu consulta.', 'error'); f.mensaje.focus(); return; }
+            boton.disabled = true; decir('Enviando…', '');
+            fetch(API + '/api/publico/consultas', {
+                method: 'POST', headers: { 'Content-Type': 'text/plain' },
+                body: JSON.stringify({ nombre: f.nombre.value.trim(), email: email, mensaje: mensaje, web: f.web.value, pagina: location.origin + location.pathname })
+            }).then(function (r) {
+                return r.json().catch(function () { return {}; }).then(function (d) {
+                    if (!r.ok) throw new Error(d.error || 'No se pudo enviar.');
+                    f.reset();
+                    decir('¡Gracias! Ya me llegó tu mensaje. Te respondo a ' + email + ' lo antes que pueda.', 'info');
+                });
+            }).catch(function (err) {
+                decir((err && err.message && err.message !== 'Failed to fetch' ? err.message : 'No se pudo enviar.') + ' Si sigue fallando, escribime a psiferbisceglia@gmail.com.', 'error');
+            }).then(function () { boton.disabled = false; });
         });
     })();
 </script>
