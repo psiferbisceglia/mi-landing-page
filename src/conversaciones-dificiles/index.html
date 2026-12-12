@@ -10,7 +10,8 @@ claseBody: "pagina-venta"
 {#- Página de venta del curso «Conversaciones difíciles» (Fede, 8/12/2026: «create la página para vender el curso»).
     Contrato con el panel: C:/fede/PsiFer/ventas/PLAN.md. El precio lo da GET /api/publico/precio (nunca escrito acá).
     Todo lo que se cuenta del curso sale del curso armado (conversaciones-dificiles/curso/sitio.py); los textos de Fer van
-    tal cual. Nada de testimonios, cifras, urgencia ni precio tachado. -#}
+    tal cual. Nada de testimonios ni cifras. Precio tachado y «40 % de descuento por lanzamiento» desde el 11/12 (Fede: lo ven todos
+    y no vence, sin decir hasta cuándo): el servidor manda monto_lista y descuento; se cobra `monto`, como antes. -#}
 
 <section class="hero oscuro">
     <div class="envase hero-grid">
@@ -21,7 +22,7 @@ claseBody: "pagina-venta"
             <p class="hero-lead">Armé este curso para que puedas preparar y practicar esa conversación que venís postergando: videos cortos, la guía completa para leer o escuchar, prácticas guiadas, tarjetas y hojas de trabajo.</p>
             <div class="hero-compra">
                 <a class="boton" href="#comprar">Quiero el curso</a>
-                <p class="hero-precio"><span class="precio-chico cargando" data-precio>US$ 00</span> <span>· pago único, acceso para siempre</span></p>
+                <p class="hero-precio"><s class="tachado" data-lista hidden></s> <span class="precio-chico cargando" data-precio>US$ 00</span> <span data-descuento-hero hidden></span> <span>· pago único, acceso para siempre</span></p>
             </div>
         </div>
         <div class="hero-visual" aria-hidden="true">
@@ -161,7 +162,9 @@ claseBody: "pagina-venta"
                 <img class="caja-ondas" src="/conversaciones-dificiles/img/ondas-cerca.svg" alt="" width="400" height="400" loading="lazy">
                 <div class="k">Curso completo</div>
                 <h2>Cómo tener conversaciones <em>difíciles</em></h2>
+                <p class="sello-desc" data-descuento hidden></p>
                 <div class="precio-fila" aria-live="polite">
+                    <s class="precio-lista" data-lista hidden></s>
                     <span class="precio cargando" data-precio>US$ 00</span>
                 </div>
                 <p class="precio-pais" data-pais>&nbsp;</p>
@@ -255,6 +258,8 @@ claseBody: "pagina-venta"
     .hero-compra .boton { width: 100%; }
     .hero-precio { color: var(--gris-osc); font-size: 15px; margin: 0; text-align: center; }
     .precio-chico { color: var(--crema); font-weight: 700; }
+    .tachado { color: var(--gris-osc); }
+    [data-lista][hidden], [data-descuento][hidden], [data-descuento-hero][hidden] { display: none !important; }
     .hero-visual { position: relative; display: none; }
     .ondas-fondo { position: absolute; width: 520px; max-width: none; right: -90px; top: 50%; transform: translateY(-50%); opacity: .9; }
     @media (min-width: 900px) {
@@ -341,6 +346,8 @@ claseBody: "pagina-venta"
     .precio-fila { min-height: 62px; display: flex; align-items: flex-end; position: relative; }
     .precio { font: 500 54px/1.05 'EB Garamond', Georgia, serif; color: #FFF8EC; letter-spacing: -.01em; }
     .precio.cargando { min-width: 3.6em; height: 52px; }
+    .precio-lista { font: 400 28px/1 'EB Garamond', Georgia, serif; color: var(--gris-osc); margin: 0 14px 8px 0; }
+    .sello-desc { display: inline-block; position: relative; margin: 0 0 10px; padding: 5px 12px; border-radius: 999px; background: var(--coral); color: #1E1B17; font-size: 13px; font-weight: 700; letter-spacing: .02em; }
     .precio-pais { font-size: 14px; color: var(--gris-osc); margin: 6px 0 12px; min-height: 22px; position: relative; }
     .unico { font-weight: 700; color: var(--crema); margin: 0; position: relative; }
     .caja-cuerpo { padding: 22px; }
@@ -525,6 +532,13 @@ claseBody: "pagina-venta"
             precio = d;
             var txt = V.formatoPrecio(Number(d.monto), d.moneda, d.locale, d.decimales);
             document.querySelectorAll('[data-precio]').forEach(function (el) { el.textContent = txt; el.classList.remove('cargando'); });
+            // precio tachado: se cobra d.monto; d.monto_lista solo se muestra
+            var hay = Number(d.monto_lista) > Number(d.monto) && Number(d.descuento) > 0;
+            var lista = hay ? V.formatoPrecio(Number(d.monto_lista), d.moneda, d.locale, d.decimales_lista) : '';
+            var desc = hay ? d.descuento + ' % de descuento por lanzamiento' : '';
+            document.querySelectorAll('[data-lista]').forEach(function (el) { el.textContent = lista; el.hidden = !hay; if (hay) el.setAttribute('aria-label', 'Antes ' + lista); });
+            document.querySelectorAll('[data-descuento]').forEach(function (el) { el.textContent = desc; el.hidden = !hay; });
+            document.querySelectorAll('[data-descuento-hero]').forEach(function (el) { el.textContent = hay ? '· ' + desc : ''; el.hidden = !hay; });
             var pais = document.querySelector('[data-pais]');
             pais.textContent = d.pais_nombre ? 'Precio para ' + d.pais_nombre + (d.moneda === 'USD' ? ', en dólares' : '') : '';
             document.querySelector('[data-medio]').textContent = d.proveedor === 'mercadopago'
