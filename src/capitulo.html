@@ -152,7 +152,7 @@ robots: "noindex, follow"
             fetch('https://admin.psiferbisceglia.com/api/publico/interesados', {
                 method: 'POST',
                 headers: { 'content-type': 'text/plain' },
-                body: JSON.stringify({ email: email, web: form.web.value, origen: origen() })
+                body: JSON.stringify({ email: email, web: form.web.value, origen: origen(), idioma: navigator.language || '', zona: (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } })() })
             }).then(function (r) {
                 return r.json().catch(function () { return {}; }).then(function (d) {
                     if (!r.ok) {
