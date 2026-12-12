@@ -524,6 +524,14 @@ claseBody: "pagina-venta"
         // el email que había escrito antes de ir a pagar
         var guardado = V.leer('pf_email_compra');
         if (typeof guardado === 'string' && !input.value) input.value = guardado;
+        // viene del botón de un mail de seguimiento (?carrito=): el mail que había dejado, ya puesto
+        var carrito = q.get('carrito');
+        if (carrito && /^[A-Za-z0-9._-]{10,120}$/.test(carrito)) {
+            V.pedir('/api/publico/carrito?t=' + encodeURIComponent(carrito)).then(function (r) {
+                var e = r.ok && r.datos && r.datos.email;
+                if (typeof e === 'string' && V.emailValido(e) && !input.value) { input.value = e; ultimoLead = e.toLowerCase(); }
+            }).catch(function () { });
+        }
 
         V.evento('visita', V.cc);
 
